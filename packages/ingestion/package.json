@@ -13,13 +13,15 @@
     "scripts": {
         "build": "tsc",
         "typecheck": "tsc --noEmit",
-        "dev": "tsc --watch"
+        "dev": "tsc --watch",
+        "test": "vitest"
     },
     "dependencies": {
         "@lacewing/database": "workspace:*",
         "@lacewing/knowledge-core": "workspace:*"
     },
     "devDependencies": {
-        "typescript": "^5.5.0"
+        "typescript": "^5.5.0",
+        "vitest": "^3.2.7"
     }
 }
