@@ -1,0 +1,49 @@
+---
+title: Evidence & Provenance
+description: How Lacewing traces every piece of knowledge back to its source.
+---
+
+Lacewing's core principle is that **trust is observable**. Every concept and relationship carries a chain of evidence linking it back to its source material.
+
+## Evidence as a first-class entity
+
+Evidence is not metadata stored as a column on concepts. It is a separate table with its own records, because:
+
+- A concept can accumulate evidence from **multiple documents** over time
+- The **raw LLM output** is stored verbatim for audit and debugging
+- Confidence scores are **grounded in evidence records**, not free-floating scalars
+- Evidence is **never deleted** — it forms a permanent audit trail
+
+## Evidence record structure
+
+```typescript
+interface Evidence {
+  id: string;
+  // Polymorphic reference — points to a concept or relationship
+  entityType: 'concept' | 'relationship';
+  entityId: string;
+  // Exact source
+  sourceDocumentId: string;
+  sourceChunkId: string | null; // null for document-level evidence
+  // Extraction metadata
+  extractionMethod: string; // e.g. "llama3-structured-output", "manual"
+  extractedAt: Date;
+  rawExtraction: unknown; // the LLM's verbatim JSON output
+}
+```
+
+## Viewing evidence in the UI
+
+Click any node in the graph to open the detail panel. The **Evidence** section shows:
+
+- Source document name and link
+- Extraction method and timestamp
+- Raw extraction (expandable) — the exact LLM output that produced this concept
+
+## Evidence and deduplication
+
+When a concept is encountered in a second document, a **new evidence record is added** to the existing concept rather than creating a duplicate. The confidence score is updated as a weighted average of all evidence. This means concepts become better-supported as more material is ingested.
+
+## Manual evidence
+
+Evidence created by humans (e.g. correcting a description or manually adding a concept) uses `extractionMethod: "manual"` and `rawExtraction: null`.

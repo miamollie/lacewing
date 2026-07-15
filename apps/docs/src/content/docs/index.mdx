@@ -1,0 +1,66 @@
+---
+title: Lacewing
+description: A local-first knowledge system that transforms notes into an evolving semantic graph.
+template: splash
+hero:
+  tagline: Turn your notes into a living knowledge graph — fully local, human-governed, MCP-ready.
+  actions:
+    - text: Quick Start
+      link: /getting-started/quick-start/
+      icon: right-arrow
+    - text: Knowledge Model
+      link: /concepts/knowledge-model/
+      icon: open-book
+      variant: minimal
+---
+
+import { CardGrid, Card } from '@astrojs/starlight/components';
+
+## What Lacewing does
+
+<CardGrid>
+  <Card title="Ingest notes" icon="document">
+    Feed markdown files, webpages, or chat input into a local pipeline. No cloud required.
+  </Card>
+  <Card title="Extract knowledge" icon="magnifier">
+    Ollama extracts named concepts and typed relationships using structured prompts.
+  </Card>
+  <Card title="Human governance" icon="approve-check">
+    Every extracted entity starts as **proposed**. Humans accept or reject via the graph UI or MCP.
+  </Card>
+  <Card title="Explore the graph" icon="random">
+    Navigate the accepted graph or toggle to the **working graph** to see proposed knowledge in
+    context.
+  </Card>
+  <Card title="Traceable confidence" icon="information">
+    Every concept carries a **confidence score** grounded in evidence records — distinct from its
+    governance status.
+  </Card>
+  <Card title="MCP server" icon="puzzle">
+    Connect Claude Desktop, Open WebUI, or any MCP-compatible client. Lacewing exposes
+    `ingest_note`, `search_knowledge`, `explain_concept`, and `generate_projection`.
+  </Card>
+</CardGrid>
+
+## Architecture
+
+```
+Notes / documents
+      │
+      ▼
+  Ingestion ──► Chunker ──► Extractor (Ollama) ──► Confidence Estimator
+                                                           │
+                                                           ▼
+                                                    Governance gate
+                                                    (proposed → accepted)
+                                                           │
+                                                           ▼
+                                                     Knowledge Graph
+                                                    (PostgreSQL)
+                                                    ╱              ╲
+                                             MCP Server        Graph UI
+                                          (tools for any    (review, explore,
+                                           MCP client)       project)
+```
+
+Runs entirely locally. No cloud dependencies, no API keys, no data leaving your machine.

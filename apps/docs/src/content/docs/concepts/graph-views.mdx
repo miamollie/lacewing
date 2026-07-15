@@ -1,0 +1,63 @@
+---
+title: Graph Views
+description: The accepted graph and working graph — two views of the same knowledge base.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Lacewing exposes two views of the knowledge graph from the same data store.
+
+## Accepted graph
+
+The stable, validated knowledge base. Contains only entities with `status = "accepted"`.
+
+- Used by MCP tools for all queries and projections
+- The default graph view in the UI
+- The source of truth for what Lacewing "knows"
+
+```
+GET /graph
+→ accepted entities only
+```
+
+## Working graph
+
+All entities, including `proposed` and `rejected`. Used for the governance review workflow.
+
+- Proposed nodes are visually distinguished (dashed border, muted colour)
+- Proposed nodes are positioned in graph context — you can see how they connect to accepted knowledge **before deciding whether to approve them**
+- This spatial context is the key advantage over a flat review list
+
+```
+GET /graph?view=working
+→ all entities, status field on each node/edge
+```
+
+<Aside type="tip">
+  The working graph is read-only from the graph query perspective. Status changes happen via `PATCH
+  /concept/:id/status` or through the review panel in the UI.
+</Aside>
+
+## Toggling in the UI
+
+The graph UI has an **Accepted / Working** toggle in the toolbar. Switching to working view:
+
+1. Re-fetches from `GET /graph?view=working`
+2. Renders proposed nodes with dashed borders and reduced opacity
+3. Enables the review panel for batch accept/reject
+
+## Same data store, different filter
+
+The two views are not separate databases. They are query-time filters on the same PostgreSQL tables:
+
+```sql
+-- Accepted graph
+SELECT * FROM concepts WHERE status = 'accepted';
+SELECT * FROM relationships WHERE status = 'accepted';
+
+-- Working graph
+SELECT * FROM concepts;
+SELECT * FROM relationships;
+```
+
+This means there is no synchronisation overhead and no risk of the views drifting out of sync.

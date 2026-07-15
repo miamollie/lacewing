@@ -1,0 +1,109 @@
+---
+title: Knowledge Model
+description: How Lacewing represents knowledge — concepts, relationships, evidence, confidence, and status.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Lacewing represents knowledge as a **semantic graph** of concepts and relationships, extracted from source documents and governed by human review.
+
+## Entities
+
+### Document
+
+A source of raw knowledge — a markdown file, note, or webpage. Documents are never modified after ingestion. All derivative knowledge is traceable back to them.
+
+### Chunk
+
+A segment of a document produced during ingestion. The LLM processes one chunk at a time; chunks are also the fine-grained provenance anchor for evidence records.
+
+### Concept
+
+A named entity extracted from source material. Concepts are the **nodes** of the knowledge graph.
+
+```typescript
+interface Concept {
+  id: string;
+  name: string;
+  type: string; // e.g. "protocol", "tool", "pattern"
+  description: string;
+  confidence: number; // 0–1, epistemic certainty
+  status: KnowledgeStatus; // governance state
+  createdAt: Date;
+}
+```
+
+### Relationship
+
+A directed, typed connection between two concepts. Relationships are the **edges** of the knowledge graph.
+
+```typescript
+interface Relationship {
+  sourceConceptId: string;
+  targetConceptId: string;
+  relationshipType: string; // e.g. "exposes", "extends", "depends on"
+  confidence: number;
+  status: KnowledgeStatus;
+}
+```
+
+### Evidence
+
+A provenance record attached to a concept or relationship. Evidence is a **first-class entity**, not metadata.
+
+```typescript
+interface Evidence {
+  entityType: 'concept' | 'relationship';
+  entityId: string;
+  sourceDocumentId: string;
+  sourceChunkId: string | null;
+  extractionMethod: string; // e.g. "llama3-structured-output"
+  extractedAt: Date;
+  rawExtraction: unknown; // the LLM's verbatim output
+}
+```
+
+---
+
+## The confidence / status distinction
+
+<Aside type="caution" title="These fields are orthogonal">
+  `confidence` and `status` are completely independent. Never use one as a proxy for the other.
+</Aside>
+
+| Field                                      | Meaning                                          | Set by                           |
+| ------------------------------------------ | ------------------------------------------------ | -------------------------------- |
+| `confidence: float (0–1)`                  | How well-supported is this claim by its evidence | Confidence estimator (automatic) |
+| `status: proposed \| accepted \| rejected` | Governance workflow state                        | Humans (during review)           |
+
+**Examples of valid combinations:**
+
+- `proposed` + `confidence: 0.95` — LLM is very certain; human has not yet reviewed
+- `accepted` + `confidence: 0.2` — human deliberately approved a speculative link
+- `rejected` + `confidence: 0.88` — correctly extracted but out of scope; confidence is retained for audit
+
+See [Confidence Estimator](/design/confidence-estimator/) for how scores are computed.
+
+---
+
+## Status lifecycle
+
+All LLM-extracted entities start as `proposed`. Humans move them to `accepted` or `rejected` during the review workflow.
+
+```
+[ingestion]
+     │
+     ▼
+  proposed ──────────────► rejected
+     │
+     ▼
+  accepted
+```
+
+`rejected` entities are **retained, not deleted** — they form part of the audit trail and can inform future calibration.
+
+---
+
+## Graph views
+
+See [Graph Views](/concepts/graph-views/) for how the accepted and working graph views work.

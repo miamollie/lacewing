@@ -1,0 +1,29 @@
+{
+    "name": "lacewing",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "pnpm --filter @lacewing/knowledge-core build && pnpm --filter @lacewing/database build && pnpm --filter @lacewing/ingestion build && pnpm --filter @lacewing/mcp-server build",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "test:integration": "vitest run --reporter=verbose --include='**/*.integration.test.ts'",
+        "lint": "eslint .",
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "typecheck": "pnpm -r typecheck",
+        "db:generate": "drizzle-kit generate",
+        "db:migrate": "tsx packages/database/src/migrate.ts",
+        "seed": "tsx packages/database/src/seed.ts",
+        "review": "tsx packages/ingestion/src/review.ts"
+    },
+    "devDependencies": {
+        "@eslint/js": "^9.0.0",
+        "drizzle-kit": "^0.28.0",
+        "eslint": "^9.0.0",
+        "prettier": "^3.0.0",
+        "tsx": "^4.0.0",
+        "typescript": "^5.5.0",
+        "typescript-eslint": "^8.0.0",
+        "vitest": "^3.0.0"
+    }
+}
